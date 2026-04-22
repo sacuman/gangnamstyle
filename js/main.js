@@ -1,101 +1,189 @@
-console.log("Gangnam Style reservation page loaded");
-
-const bookingDate = document.getElementById("booking-date");
-const bookingTime = document.getElementById("booking-time");
-const reservationForm = document.getElementById("reservation-form");
-const formStatus = document.getElementById("form-status");
+// ═══════════════════════════════════════════
+// Gangnam Style — Reservation Page JS
+// ═══════════════════════════════════════════
 
 const scriptURL = "https://script.google.com/macros/s/AKfycbwIafle3Wjelt99fWtTKQOPm0szkPMwXFLNVwKfqsBdEmibXKkhL_P0T_PedZ9P8Rnj9w/exec";
 
-function pad(num) {
-  return String(num).padStart(2, "0");
+// ── DOM References ──
+const bookingDate    = document.getElementById("booking-date");
+const bookingTime    = document.getElementById("booking-time");
+const reservationForm = document.getElementById("reservation-form");
+const formStatus     = document.getElementById("form-status");
+const tuesdayWarning = document.getElementById("tuesday-warning");
+const successScreen  = document.getElementById("success-screen");
+const newBookingBtn  = document.getElementById("new-booking-btn");
+const submitBtn      = document.getElementById("submit-btn");
+const btnText        = submitBtn?.querySelector(".btn-text");
+const btnLoader      = submitBtn?.querySelector(".btn-loader");
+
+// Guest counter
+const guestsCount  = document.getElementById("guests-count");
+const guestsInput  = document.getElementById("guests-input");
+const guestsPlus   = document.getElementById("guests-plus");
+const guestsMinus  = document.getElementById("guests-minus");
+
+let guestCount = 2;
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 30;
+
+// ── Utilities ──
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function getTodayString() {
+  const t = new Date();
+  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
 }
 
+// ── Guest Counter ──
+function updateGuestUI() {
+  if (!guestsCount || !guestsInput) return;
+  guestsCount.textContent = guestCount;
+  guestsInput.value = guestCount;
+  if (guestsMinus) guestsMinus.disabled = guestCount <= MIN_GUESTS;
+  if (guestsPlus)  guestsPlus.disabled  = guestCount >= MAX_GUESTS;
+}
+
+if (guestsPlus) {
+  guestsPlus.addEventListener("click", () => {
+    if (guestCount < MAX_GUESTS) { guestCount++; updateGuestUI(); }
+  });
+}
+
+if (guestsMinus) {
+  guestsMinus.addEventListener("click", () => {
+    if (guestCount > MIN_GUESTS) { guestCount--; updateGuestUI(); }
+  });
+}
+
+updateGuestUI();
+
+// ── Time slot builder ──
 function addTimeOptions(startHour, endHour) {
   for (let hour = startHour; hour < endHour; hour++) {
     for (let minute = 0; minute < 60; minute += 15) {
-      const hh = pad(hour);
-      const mm = pad(minute);
-      const timeValue = `${hh}:${mm}`;
-
-      const option = document.createElement("option");
-      option.value = timeValue;
-      option.textContent = timeValue;
-      bookingTime.appendChild(option);
+      const val = `${pad(hour)}:${pad(minute)}`;
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = val;
+      bookingTime.appendChild(opt);
     }
   }
-
-  const lastOption = document.createElement("option");
-  lastOption.value = `${pad(endHour)}:00`;
-  lastOption.textContent = `${pad(endHour)}:00`;
-  bookingTime.appendChild(lastOption);
+  const last = document.createElement("option");
+  last.value = `${pad(endHour)}:00`;
+  last.textContent = `${pad(endHour)}:00`;
+  bookingTime.appendChild(last);
 }
 
-function resetTimeOptions() {
+function resetTimeOptions(placeholder = "Select a date first") {
+  if (!bookingTime) return;
   bookingTime.innerHTML = "";
-
-  const defaultOption = document.createElement("option");
-  defaultOption.value = "";
-  defaultOption.textContent = "Select a time";
-  bookingTime.appendChild(defaultOption);
+  const def = document.createElement("option");
+  def.value = "";
+  def.textContent = placeholder;
+  bookingTime.appendChild(def);
 }
 
 function updateTimeOptions() {
-  const selectedDate = bookingDate.value;
+  if (!bookingDate || !bookingTime) return;
 
-  resetTimeOptions();
+  const selectedDate = bookingDate.value;
+  resetTimeOptions("Select a time");
+  hideTuesdayWarning();
 
   if (!selectedDate) {
-    bookingTime.disabled = false;
+    resetTimeOptions("Select a date first");
+    bookingTime.disabled = true;
     return;
   }
 
-  const day = new Date(selectedDate).getDay();
-  // 일=0, 월=1, 화=2, 수=3, 목=4, 금=5, 토=6
+  // getDay() uses local time — parse manually to avoid timezone offset issues
+  const [y, m, d] = selectedDate.split("-").map(Number);
+  const day = new Date(y, m - 1, d).getDay();
+  // 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat
 
-  // 화요일 휴무
   if (day === 2) {
-    const closedOption = document.createElement("option");
-    closedOption.value = "";
-    closedOption.textContent = "Closed on Tuesday";
-    bookingTime.appendChild(closedOption);
+    // Tuesday — closed
+    showTuesdayWarning();
+    const closedOpt = document.createElement("option");
+    closedOpt.value = "";
+    closedOpt.textContent = "Closed on Tuesdays";
+    bookingTime.innerHTML = "";
+    bookingTime.appendChild(closedOpt);
     bookingTime.disabled = true;
     return;
   }
 
   bookingTime.disabled = false;
 
-  // 월/수/목/금 : 17:00 ~ 21:00
-  if (day === 1 || day === 3 || day === 4 || day === 5) {
+  if (day >= 1 && day <= 5 && day !== 2) {
+    // Mon / Wed / Thu / Fri → dinner only
     addTimeOptions(17, 21);
-    return;
-  }
-
-  // 토/일 : 12:00 ~ 14:00 + 17:00 ~ 21:00
-  if (day === 0 || day === 6) {
-    addTimeOptions(12, 14);
+  } else {
+    // Sat / Sun → lunch + dinner
+    addTimeOptions(11, 14);  // 11:30 rounded to 11:00 start; adjust if needed
     addTimeOptions(17, 21);
   }
 }
 
+function showTuesdayWarning() {
+  if (tuesdayWarning) tuesdayWarning.style.display = "flex";
+}
+function hideTuesdayWarning() {
+  if (tuesdayWarning) tuesdayWarning.style.display = "none";
+}
+
+// ── Date Setup ──
 if (bookingDate) {
+  bookingDate.min = getTodayString();
   bookingDate.addEventListener("change", updateTimeOptions);
-
-  // 오늘 이전 날짜 선택 방지
-  const today = new Date();
-  const yyyy = today.getFullYear();
-  const mm = pad(today.getMonth() + 1);
-  const dd = pad(today.getDate());
-  bookingDate.min = `${yyyy}-${mm}-${dd}`;
+  bookingTime.disabled = true;
 }
 
+// ── Loading state ──
+function setLoading(loading) {
+  if (!submitBtn) return;
+  submitBtn.disabled = loading;
+  if (btnText)   btnText.style.display   = loading ? "none"   : "inline";
+  if (btnLoader) btnLoader.style.display = loading ? "inline-flex" : "none";
+}
+
+// ── Success screen ──
+function showSuccessScreen(name) {
+  if (!successScreen || !reservationForm) return;
+  const msg = document.getElementById("success-message");
+  if (msg && name) {
+    msg.textContent = `Thanks ${name}! Your reservation request has been received. We'll send a confirmation to your email shortly.`;
+  }
+  reservationForm.style.display = "none";
+  successScreen.style.display = "block";
+}
+
+function resetToForm() {
+  if (!successScreen || !reservationForm) return;
+  successScreen.style.display = "none";
+  reservationForm.style.display = "flex";
+  reservationForm.reset();
+  guestCount = 2;
+  updateGuestUI();
+  resetTimeOptions("Select a date first");
+  bookingTime.disabled = true;
+  hideTuesdayWarning();
+}
+
+if (newBookingBtn) {
+  newBookingBtn.addEventListener("click", resetToForm);
+}
+
+// ── Form Submit ──
 if (reservationForm) {
   reservationForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const formData = new FormData(reservationForm);
+    const name = formData.get("name") || "";
 
-    formStatus.textContent = "Sending your request...";
+    setLoading(true);
+    if (formStatus) formStatus.textContent = "";
 
     try {
       const response = await fetch(scriptURL, {
@@ -106,17 +194,16 @@ if (reservationForm) {
       const result = await response.json();
 
       if (result.success) {
-        formStatus.textContent = "Thank you. Your reservation request has been received. We will contact you soon.";
-        reservationForm.reset();
-        resetTimeOptions();
-        bookingTime.disabled = false;
+        showSuccessScreen(name.split(" ")[0]);
       } else {
-        formStatus.textContent = "Sorry, something went wrong. Please try again.";
+        if (formStatus) formStatus.textContent = "Something went wrong. Please try again or call us.";
         console.error(result.message);
       }
     } catch (error) {
-      formStatus.textContent = "Sorry, something went wrong. Please try again.";
+      if (formStatus) formStatus.textContent = "Something went wrong. Please try again or call us on 0416 795 345.";
       console.error(error);
+    } finally {
+      setLoading(false);
     }
   });
 }
