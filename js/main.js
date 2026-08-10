@@ -2,7 +2,7 @@
 // Gangnam Style — Reservation Page JS
 // ═══════════════════════════════════════════
 
-const scriptURL = "https://script.google.com/macros/s/AKfycbwIafle3Wjelt99fWtTKQOPm0szkPMwXFLNVwKfqsBdEmibXKkhL_P0T_PedZ9P8Rnj9w/exec";
+const scriptURL = "https://script.google.com/macros/s/AKfycbxDT55ExMlSJRekDldCgzz1X-R3-XsxR7kGfsDPKqHKCPJlcrNSFX0m73I_pDAhgy6g2g/exec";
 
 // ── DOM References ──
 const bookingDate    = document.getElementById("booking-date");
@@ -58,19 +58,25 @@ if (guestsMinus) {
 updateGuestUI();
 
 // ── Time slot builder ──
-function addTimeOptions(startHour, endHour) {
+function formatTimeLabel(hour, minute) {
+  const period = hour < 12 ? "AM" : "PM";
+  return `${hour % 12 || 12}:${pad(minute)} ${period}`;
+}
+
+function addTimeOptions(startHour, endHour, startMinute = 0) {
   for (let hour = startHour; hour < endHour; hour++) {
-    for (let minute = 0; minute < 60; minute += 15) {
+    const firstMinute = hour === startHour ? startMinute : 0;
+    for (let minute = firstMinute; minute < 60; minute += 15) {
       const val = `${pad(hour)}:${pad(minute)}`;
       const opt = document.createElement("option");
       opt.value = val;
-      opt.textContent = val;
+      opt.textContent = formatTimeLabel(hour, minute);
       bookingTime.appendChild(opt);
     }
   }
   const last = document.createElement("option");
   last.value = `${pad(endHour)}:00`;
-  last.textContent = `${pad(endHour)}:00`;
+  last.textContent = formatTimeLabel(endHour, 0);
   bookingTime.appendChild(last);
 }
 
@@ -120,7 +126,7 @@ function updateTimeOptions() {
     addTimeOptions(17, 21);
   } else {
     // Sat / Sun → lunch + dinner
-    addTimeOptions(11, 14);  // 11:30 rounded to 11:00 start; adjust if needed
+    addTimeOptions(11, 14, 30);
     addTimeOptions(17, 21);
   }
 }
@@ -152,7 +158,7 @@ function showSuccessScreen(name) {
   if (!successScreen || !reservationForm) return;
   const msg = document.getElementById("success-message");
   if (msg && name) {
-    msg.textContent = `Thanks ${name}! Your reservation request has been received. We'll send a confirmation to your email shortly.`;
+    msg.textContent = `Thanks ${name}! Your reservation has been received. We'll send your confirmation email shortly.`;
   }
   reservationForm.style.display = "none";
   successScreen.style.display = "block";

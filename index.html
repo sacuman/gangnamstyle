@@ -1,13 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gangnam Style | Korean BBQ & Hot Pot — Morley, Perth</title>
+  <title>Gangnam Style | Korean BBQ &amp; Hot Pot — Morley, Perth</title>
   <meta name="description" content="Reserve your table at Gangnam Style Korean BBQ in Morley, Perth. Authentic Korean BBQ and hot pot. Easy online booking, instant confirmation.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;0,900;1,400;1,700&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
       </div>
       <h1 class="hero-title">
         Authentic Korean<br>
-        <em>Fire & Flavour</em>
+        <em>Fire &amp; Flavour</em>
       </h1>
       <p class="hero-text">
         Real Korean BBQ and hot pot in the heart of Morley.
@@ -53,7 +53,7 @@
         </a>
         <a href="tel:0416795345" class="btn btn-outline">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.83a16 16 0 0 0 6.29 6.29l1.55-1.55a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Call 0416 795 345
+          Call&nbsp;0416&nbsp;795&nbsp;345
         </a>
         <a href="sms:0416795345" class="btn btn-ghost">SMS Us</a>
       </div>
@@ -61,7 +61,7 @@
       <div class="hero-stats">
         <div class="stat">
           <span class="stat-num">Korean</span>
-          <span class="stat-label">BBQ & Hot Pot</span>
+          <span class="stat-label">BBQ &amp; Hot Pot</span>
         </div>
         <div class="stat-divider"></div>
         <div class="stat">
@@ -124,6 +124,10 @@
           Fill in your details below and we'll confirm your booking by email.
           For same-day or large group bookings, please call or text us directly.
         </p>
+        <div class="booking-confirm-note">
+          <span class="booking-confirm-icon">✓</span>
+          <span>Online bookings are confirmed by email. Advance bookings receive another reminder on the day.</span>
+        </div>
       </div>
 
       <!-- SUCCESS SCREEN (hidden by default) -->
@@ -136,8 +140,8 @@
             </svg>
           </div>
           <h3>You're all set!</h3>
-          <p id="success-message">Your reservation request has been received. We'll send a confirmation to your email shortly.</p>
-          <button id="new-booking-btn" class="btn btn-primary">Make Another Booking</button>
+          <p id="success-message">Your reservation has been received. We'll send your confirmation email shortly.</p>
+          <button type="button" id="new-booking-btn" class="btn btn-primary">Book Another Table</button>
         </div>
       </div>
 
@@ -146,17 +150,17 @@
         <div class="form-row">
           <div class="form-field">
             <label for="f-name">Full Name</label>
-            <input type="text" name="name" id="f-name" placeholder="e.g. Sarah Johnson" autocomplete="name" required>
+            <input type="text" name="name" id="f-name" placeholder="e.g. Sarah Johnson" autocomplete="name" maxlength="100" required>
           </div>
           <div class="form-field">
             <label for="f-phone">Phone Number</label>
-            <input type="tel" name="phone" id="f-phone" placeholder="04xx xxx xxx" autocomplete="tel" inputmode="tel" required>
+            <input type="tel" name="phone" id="f-phone" placeholder="04xx xxx xxx" autocomplete="tel" inputmode="tel" maxlength="40" required>
           </div>
         </div>
 
         <div class="form-field">
           <label for="f-email">Email Address</label>
-          <input type="email" name="email" id="f-email" placeholder="your@email.com" autocomplete="email" required>
+          <input type="email" name="email" id="f-email" placeholder="your@email.com" autocomplete="email" maxlength="160" required>
         </div>
 
         <div class="form-row">
@@ -197,11 +201,11 @@
 
         <div class="form-field">
           <label for="f-message">Special Requests <span class="optional">(optional)</span></label>
-          <textarea name="message" id="f-message" placeholder="Birthday celebration, food allergies, high chair needed, large group details..."></textarea>
+          <textarea name="message" id="f-message" maxlength="1000" placeholder="Birthday celebration, food allergies, high chair needed, large group details..."></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary btn-submit" id="submit-btn">
-          <span class="btn-text">Send Booking Request</span>
+          <span class="btn-text">Confirm Booking</span>
           <span class="btn-loader" style="display:none;">
             <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
@@ -229,7 +233,7 @@
         <div class="panel-actions">
           <a href="tel:0416795345" class="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.83a16 16 0 0 0 6.29 6.29l1.55-1.55a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            Call 0416 795 345
+            Call&nbsp;0416&nbsp;795&nbsp;345
           </a>
           <a href="sms:0416795345" class="btn btn-outline">SMS Booking</a>
         </div>
@@ -251,11 +255,11 @@
             <span class="hours-time closed-label">Closed</span>
           </div>
           <div class="hours-item">
-            <span class="hours-day">Sat & Sun — Lunch</span>
+            <span class="hours-day">Sat &amp; Sun — Lunch</span>
             <span class="hours-time">11:30 AM – 3:00 PM</span>
           </div>
           <div class="hours-item">
-            <span class="hours-day">Sat & Sun — Dinner</span>
+            <span class="hours-day">Sat &amp; Sun — Dinner</span>
             <span class="hours-time">5:00 PM – 10:00 PM</span>
           </div>
         </div>
@@ -276,9 +280,10 @@
       <div class="map-layout">
         <div class="map-box">
           <iframe
-            src="https://maps.google.com/maps?q=1/263%20Walter%20Rd%20W,%20Morley%20WA%206062&t=&z=16&ie=UTF8&iwloc=&output=embed"
-            width="100%" height="100%"
-            style="border:0;" allowfullscreen="" loading="lazy"
+            title="Map showing Gangnam Style Korean BBQ in Morley"
+            src="https://maps.google.com/maps?q=1/263%20Walter%20Rd%20W,%20Morley%20WA%206062&amp;t=&amp;z=16&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
+            width="600" height="450"
+            allowfullscreen="" loading="lazy"
             referrerpolicy="no-referrer-when-downgrade">
           </iframe>
         </div>
@@ -289,7 +294,7 @@
           <p>Morley WA 6062</p>
           <p>Perth, Western Australia</p>
           <div class="map-actions">
-            <a href="https://www.google.com/maps/search/?api=1&query=1%2F263%20Walter%20Rd%20W%2C%20Morley%20WA%206062"
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=1%2F263%20Walter%20Rd%20W%2C%20Morley%20WA%206062"
                target="_blank" rel="noopener noreferrer" class="btn btn-primary">
               Open in Google Maps
             </a>
@@ -306,12 +311,12 @@
     <div class="container footer-inner">
       <div class="footer-brand">
         <span class="footer-logo">Gangnam Style</span>
-        <p>Korean BBQ & Hot Pot · Morley, Perth</p>
+        <p>Korean BBQ &amp; Hot Pot · Morley, Perth</p>
       </div>
       <div class="footer-links">
         <a href="#reservation">Book a Table</a>
-        <a href="tel:0416795345">0416 795 345</a>
-        <a href="https://www.google.com/maps/search/?api=1&query=1%2F263%20Walter%20Rd%20W%2C%20Morley%20WA%206062" target="_blank" rel="noopener noreferrer">Google Maps</a>
+        <a href="tel:0416795345">0416&nbsp;795&nbsp;345</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=1%2F263%20Walter%20Rd%20W%2C%20Morley%20WA%206062" target="_blank" rel="noopener noreferrer">Google Maps</a>
       </div>
       <p class="footer-copy">© 2026 Gangnam Style Korean BBQ. All rights reserved.</p>
     </div>
