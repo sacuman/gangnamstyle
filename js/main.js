@@ -26,6 +26,16 @@ let guestCount = 2;
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 30;
 
+// The booking date is a calendar date for the Perth restaurant.
+const CHRISTMAS_CLOSURE_START = "2026-12-22";
+const CHRISTMAS_CLOSURE_END = "2026-12-25";
+const CHRISTMAS_CLOSURE_MESSAGE = "We're closed 22–25 December 2026. Bookings reopen on 26 December.";
+
+function isChristmasClosure(date) {
+  return typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    && date >= CHRISTMAS_CLOSURE_START && date <= CHRISTMAS_CLOSURE_END;
+}
+
 // ── Utilities ──
 function pad(n) { return String(n).padStart(2, "0"); }
 
@@ -95,6 +105,18 @@ function updateTimeOptions() {
   const selectedDate = bookingDate.value;
   resetTimeOptions("Select a time");
   hideTuesdayWarning();
+  bookingDate.setCustomValidity("");
+  if (formStatus?.textContent === CHRISTMAS_CLOSURE_MESSAGE) formStatus.textContent = "";
+  if (submitBtn) submitBtn.disabled = false;
+
+  if (isChristmasClosure(selectedDate)) {
+    bookingDate.setCustomValidity(CHRISTMAS_CLOSURE_MESSAGE);
+    resetTimeOptions("Closed for Christmas");
+    bookingTime.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+    if (formStatus) formStatus.textContent = CHRISTMAS_CLOSURE_MESSAGE;
+    return;
+  }
 
   if (!selectedDate) {
     resetTimeOptions("Select a date first");
@@ -169,6 +191,9 @@ function resetToForm() {
   successScreen.style.display = "none";
   reservationForm.style.display = "flex";
   reservationForm.reset();
+  bookingDate?.setCustomValidity("");
+  if (formStatus) formStatus.textContent = "";
+  if (submitBtn) submitBtn.disabled = false;
   guestCount = 2;
   updateGuestUI();
   resetTimeOptions("Select a date first");
@@ -184,6 +209,11 @@ if (newBookingBtn) {
 if (reservationForm) {
   reservationForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+
+    if (isChristmasClosure(bookingDate?.value)) {
+      updateTimeOptions();
+      return;
+    }
 
     const formData = new FormData(reservationForm);
     const name = formData.get("name") || "";
