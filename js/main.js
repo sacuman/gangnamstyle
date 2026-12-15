@@ -182,7 +182,7 @@ function updateTimeOptions() {
     addTimeOptions(17, 21);
   } else {
     // Sat / Sun → lunch + dinner
-    addTimeOptions(11, 14, 30);
+    addTimeOptions(12, 14);
     addTimeOptions(17, 21);
   }
 }
