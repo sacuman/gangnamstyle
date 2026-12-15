@@ -39,9 +39,45 @@ function isChristmasClosure(date) {
 // ── Utilities ──
 function pad(n) { return String(n).padStart(2, "0"); }
 
+const perthClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Australia/Perth",
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", hourCycle: "h23"
+});
+
+function getPerthDateTime(now = new Date()) {
+  const { year, month, day, hour } = Object.fromEntries(
+    perthClock.formatToParts(now).map(({ type, value }) => [type, value])
+  );
+  return { date: [year, month, day].join("-"), hour: Number(hour) };
+}
+
 function getTodayString() {
-  const t = new Date();
-  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  return getPerthDateTime().date;
+}
+
+function getBookingWeekday(date) {
+  return new Date(date + "T00:00:00Z").getUTCDay();
+}
+
+function updateHeroHours(now = new Date()) {
+  const label = document.getElementById("hero-hours-status");
+  if (!label) return;
+  const dot = document.getElementById("hero-status-dot");
+  const { date, hour } = getPerthDateTime(now);
+  const holiday = isChristmasClosure(date);
+  const closed = holiday || getBookingWeekday(date) === 2 || hour >= 22;
+  const status = holiday ? "Closed for Christmas" : closed ? "Closed Tonight" : "Open Tonight";
+  label.textContent = status + " · Morley, Perth";
+  if (dot) dot.hidden = closed;
+}
+
+updateHeroHours();
+if (document.getElementById("hero-hours-status")) {
+  window.setInterval(updateHeroHours, 60000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) updateHeroHours();
+  });
 }
 
 // ── Guest Counter ──
@@ -124,9 +160,7 @@ function updateTimeOptions() {
     return;
   }
 
-  // getDay() uses local time — parse manually to avoid timezone offset issues
-  const [y, m, d] = selectedDate.split("-").map(Number);
-  const day = new Date(y, m - 1, d).getDay();
+  const day = getBookingWeekday(selectedDate);
   // 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat
 
   if (day === 2) {
