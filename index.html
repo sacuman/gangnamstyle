@@ -2119,7 +2119,7 @@ footer nav[aria-label="External links"] a{white-space:nowrap}
 
 
 </template>
-<template id="view-book" data-title="Book a table | Gangnam Style Morley">
+<template id="view-book" data-title="Book a Table | Gangnam Style Morley">
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
  <symbol id="i-fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.45"/><path d="M12 21.3V10.6c0-2.1 1-3.2 3.05-3.2h1.15M9 12.5h6.55" stroke-width="2.1"/></symbol>
  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="5.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.65" cy="6.55" r="1.19" fill="currentColor" stroke="none"/></symbol>
@@ -2727,7 +2727,7 @@ function morleyInsights(options) {
   }catch{}
   return ''
  }
- let choice=privateMode()?'no':saved(),started=false,first=true,section='',tab='',last='',lastURL='',eventContext={}
+ let choice=privateMode()?'no':saved(),started=false,section='',tab='',last='',lastURL='',eventContext={}
  const orig=new URL(location.href)
  // Do not forward arbitrary URL values, form fields, search input, hashes or full external paths.
  function attribution(){
@@ -2774,8 +2774,11 @@ function morleyInsights(options) {
   window.dataLayer=window.dataLayer||[]
   window['ga-disable-'+id]=false
   tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})
+  // Suppress the tag's initial default hit before it processes the js command.
+  tag('set',{send_page_view:false})
   tag('js',new Date())
-  const config={send_page_view:true,allow_google_signals:false,allow_ad_personalization_signals:false,allow_enhanced_conversions:false,
+  // Only the router below owns page views, including the initial landing.
+  const config={send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,allow_enhanced_conversions:false,
    cookie_prefix:'gs_morley',cookie_domain:'none',cookie_path:'/gangnamstyle/',cookie_expires:90*86400,cookie_update:false,
    ...eventContext,...originInfo.campaign}
   tag('config',id,config)
@@ -2790,22 +2793,24 @@ function morleyInsights(options) {
   if(!enabled()||!section)return
   const key=section+(tab?'/'+tab:'')
   if(key===last)return
+  const first=!last,entering=last.split('/')[0]!==section
   const anchor=section==='index'?'':'#'+key
   const loc=base+anchor
   eventContext={page_title:(tab?categories[tab]:pages[section])+' | Gangnam Style Morley',
    page_location:base+(first?originInfo.query:'')+anchor,page_referrer:first?originInfo.ref:lastURL}
-  // One automatic landing view on config. All later views are internal hash navigation only.
-  if(first)start()
-  else emit('page_view')
+  // Claim the transition before calling any tag code, including synchronous callbacks.
+  lastURL=loc;last=key
+  if(!started)start()
+  // A booking is an action, including direct #book, #booking and #reservation links.
+  if(section==='book'){emit('booking_open');return}
+  if(entering)emit('page_view')
   if(section==='menu'){
-   if(!last.startsWith('menu/'))emit('view_menu')
+   if(entering)emit('view_menu')
    emit('menu_'+tab)
   }
-  if(section==='book')emit('booking_open')
   if(section==='grill')emit('view_bbq_guide')
   if(section==='visit')emit('view_location')
   if(section==='services')emit('view_services')
-  first=false;lastURL=loc;last=key
  }
  function decide(answer){
   choice=answer==='yes'&&!privateMode()?'yes':'no'
