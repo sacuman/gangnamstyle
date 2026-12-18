@@ -1394,7 +1394,7 @@ footer nav[aria-label="External links"] a{white-space:nowrap}
 #book .phone-help p{font-size:1rem;color:var(--sub);max-width:31em}
 #book .phone-help a{margin-top:6px;max-width:100%}
 #book .phone-help a.inline{margin-top:12px}
-#book .booking-copy .holiday,.hours .holiday,#preview-note,#booking-feedback,#booking-warning{font-size:.94rem;line-height:1.48;padding:10px 14px;border-left:3px solid var(--olive);color:var(--ink);background:#efeace;margin:12px 0}
+#book .booking-copy .holiday,.hours .holiday,#booking-feedback,#booking-warning{font-size:.94rem;line-height:1.48;padding:10px 14px;border-left:3px solid var(--olive);color:var(--ink);background:#efeace;margin:12px 0}
 #book #booking-feedback,#book #booking-warning{border-left-color:#96522b;color:#64351d;background:#f7ebd9}
 #booking-card{min-width:0;width:100%;padding:clamp(22px,2.5vw,40px);border-radius:12px;box-shadow:0 14px 34px -28px #45341355}
 #booking-card h2,#day-picker h2{font-size:clamp(1.8rem,2.7vw,2.3rem);line-height:1.05;color:var(--ink);margin:0;letter-spacing:-.03em}
@@ -1475,7 +1475,6 @@ footer nav[aria-label="External links"] a{white-space:nowrap}
 #rm-sets span{display:inline-block;margin-left:.38em;font:500 .95rem/1.4 'Helvetica Neue',Arial,sans-serif;letter-spacing:.035em;color:var(--olive)}
 #rm-sets small{display:block;font:400 1rem/1.5 'Helvetica Neue',Arial,sans-serif;color:var(--sub);letter-spacing:normal;margin-top:3px}
 #book :is(input,select,textarea,button){scroll-margin-block:20px 105px}
-#booking-card #preview-note{margin-bottom:0}
 #booking-card #booking-fields .reservation-slot{margin-top:20px}
 @media(min-width:921px) and (max-width:1160px){
  #booking-card .reservation-slot{grid-template-columns:1.35fr 1.1fr .68fr;gap:8px}
@@ -2174,7 +2173,6 @@ footer nav[aria-label="External links"] a{white-space:nowrap}
   <div class="enquiry reveal" id="booking-card">
    <form id="reservation-form" method="post" aria-labelledby="reservation-title">
     <h2 id="reservation-title">Your reservation</h2>
-    <p class="local-only" id="preview-note" hidden>Preview only · No reservation or email will be sent.</p>
     <fieldset id="booking-fields" disabled>
      <legend class="sr-only">Table and contact details</legend>
      <div class="fields reservation-slot">
@@ -3326,7 +3324,6 @@ function mount(){
   function render(){
    const phase=bookingState.phase,loading=phase==='sending',success=phase==='success'
    const finish=success||phase==='uncertain'
-   $('#preview-note').hidden=onlineReservations
    $('#booking-fields').disabled=phase!=='idle'
    if(loading)send.textContent='Sending your reservation…'
    else send.textContent=onlineReservations?'Book my table →':'Check details · Preview'
